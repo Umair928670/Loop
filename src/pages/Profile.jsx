@@ -8,12 +8,12 @@ import Edit from "../components/Edit";
 
 export default function Profile() {
   const { id } = useParams();
-  const { user, posts, following, connected } = useLoop();
+  const { user, posts, following, connected, guest } = useLoop();
   const u = user(id);
   const [tab, select] = useState("Posts"),
     [edit, open] = useState(false);
   if (!u) return <Empty>Student not found.</Empty>;
-  const owner = !u.id,
+  const owner = !guest && !u.id,
     own = posts.filter((p) => p.author === u.id);
   const list =
     tab === "Liked"
@@ -32,7 +32,7 @@ export default function Profile() {
               <button className="primary" onClick={() => open(true)}>
                 Edit profile
               </button>
-            ) : (
+            ) : !guest && (
               <div className="row">
                 <Link to={"/messages/" + u.id}>Message</Link>
                 <Follow id={u.id} />

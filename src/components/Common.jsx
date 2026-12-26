@@ -30,7 +30,8 @@ export function Person({ u, detail, size }) {
   );
 }
 export function Follow({ id }) {
-  const { following, set } = useLoop();
+  const { following, set, guest } = useLoop();
+  if (guest) return null;
   const active = following.includes(id);
   return (
     <Button

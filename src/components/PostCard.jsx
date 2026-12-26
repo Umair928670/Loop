@@ -18,7 +18,7 @@ function ago(created) {
         : Math.floor(m / 1440) + "d";
 }
 function CommentSection({ post, field, expanded, expand }) {
-  const { me, patch, user } = useLoop();
+  const { me, patch, user, guest } = useLoop();
   const [text, type] = useState("");
   const list = post.comments;
   return (
@@ -36,7 +36,7 @@ function CommentSection({ post, field, expanded, expand }) {
           {c}
         </p>
       ))}
-      <form
+      {!guest && <form
         className="row reply"
         onSubmit={(e) => {
           e.preventDefault();
@@ -57,12 +57,12 @@ function CommentSection({ post, field, expanded, expand }) {
         <button disabled={!text.trim()} aria-label="Send comment">
           <ArrowUp size={19} />
         </button>
-      </form>
+      </form>}
     </>
   );
 }
 export default function PostCard({ post: p, index = 0 }) {
-  const { user, patch, set, posts, media, connected } = useLoop(),
+  const { user, patch, set, posts, media, connected, guest } = useLoop(),
     u = user(p.author),
     field = useRef(null),
     go = useNavigate();
@@ -114,19 +114,19 @@ export default function PostCard({ post: p, index = 0 }) {
         </button>
       )}
       <div className="row actions">
-        <Button
+        {guest ? <span className="row" aria-label={`${p.likes} likes`}><Heart size={24}/>{p.likes}</span> : <Button
           className={p.liked ? "accent" : ""}
           aria-label={p.liked ? "Unlike" : "Like"}
           onClick={like}
         >
           <Heart animateOnTap size={24} fill={p.liked ? "currentColor" : "none"} />
           {p.likes + Number(!!p.liked)}
-        </Button>
+        </Button>}
         <button
-          aria-label="Comment"
+          aria-label={guest ? "View comments" : "Comment"}
           onClick={() => {
             expand(true);
-            field.current.focus();
+            field.current?.focus();
           }}
         >
           <MessageCircle />
@@ -141,9 +141,9 @@ export default function PostCard({ post: p, index = 0 }) {
         >
           <Send size={22} />
         </button>
-        <Button aria-label={p.saved ? "Unsave" : "Save"} onClick={save} className="ml-auto">
+        {!guest && <Button aria-label={p.saved ? "Unsave" : "Save"} onClick={save} className="ml-auto">
           <Bookmark fill={p.saved ? "currentColor" : "none"} />
-        </Button>
+        </Button>}
       </div>
       <CommentSection post={p} field={field} expanded={expanded} expand={expand} />
       {dialog && (
@@ -167,21 +167,21 @@ export default function PostCard({ post: p, index = 0 }) {
                 Copy link
               </button>
               {status}
-              {p.author === 0 && <small>{connected ? "This post is private to your account." : "Demo posts are only available in this browser."}</small>}
+              {p.author === 0 && !guest && <small>{connected ? "This post is private to your account." : "Demo posts are only available in this browser."}</small>}
             </>
           ) : (
             <>
               <Link to={"/profile/" + u.id}>View profile</Link>
               {p.author !== 0 && <Follow id={p.author} />}
-              <button
+              {!guest && <button
                 onClick={() => {
                   save();
                   open("");
                 }}
               >
                 {p.saved ? "Remove from saved" : "Save post"}
-              </button>
-              {p.author === 0 && p.id > 9 && (
+              </button>}
+              {!guest && p.author === 0 && p.id > 9 && (
                 <button
                   className="accent"
                   onClick={() => {

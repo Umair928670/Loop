@@ -22,7 +22,7 @@ function StudentCard({ u }) {
   );
 }
 export default function Students() {
-  const { people, set, connected } = useLoop();
+  const { people, set, connected, guest } = useLoop();
   const [params] = useSearchParams();
   const [q, search] = useState(params.get("q") || ""),
     [dept, department] = useState(""),
@@ -30,7 +30,7 @@ export default function Students() {
     [status, report] = useState("loading"),
     [attempt, retry] = useState(0);
   useEffect(() => {
-    if (connected) { report(""); return; }
+    if (connected || guest) { report(""); return; }
     const controller = new AbortController();
     report("loading");
     const timer = setTimeout(() => controller.abort("timeout"), 10000);
@@ -57,9 +57,9 @@ export default function Students() {
       clearTimeout(timer);
       controller.abort("cleanup");
     };
-  }, [attempt, set, connected]);
+  }, [attempt, set, connected, guest]);
   const list = people
-    .slice(1)
+    .slice(guest ? 0 : 1)
     .filter(
       (u) =>
         (!dept || dept === u.dept) &&
@@ -72,7 +72,7 @@ export default function Students() {
     <div className="stack">
       <h1>Discover Students</h1>
       <small>
-        {connected ? "Sample profiles from your Loop workspace. Not verified CUST accounts." : "Demo profiles, including public sample users. Not verified CUST accounts."}
+        {guest ? "Sample profiles for the guest preview. Not verified CUST accounts." : connected ? "Sample profiles from your Loop workspace. Not verified CUST accounts." : "Demo profiles, including public sample users. Not verified CUST accounts."}
       </small>
       <SearchBar
         value={q}

@@ -3,7 +3,7 @@ import { events } from "../data";
 import { Button } from "../components/Common";
 
 export default function Events() {
-  const { going, set } = useLoop();
+  const { going, set, guest } = useLoop();
   return (
     <div className="stack">
       <h1>Upcoming events</h1>
@@ -14,9 +14,9 @@ export default function Events() {
           <p>
             {e.date} · {e.time} · {e.place}
           </p>
-          <Button className="primary" onClick={() => set({ going: toggle(going, e.id) })}>
+          {!guest && <Button className="primary" onClick={() => set({ going: toggle(going, e.id) })}>
             {going.includes(e.id) ? "Going · Cancel RSVP" : "I’m going"}
-          </Button>
+          </Button>}
         </section>
       ))}
     </div>

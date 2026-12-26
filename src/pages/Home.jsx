@@ -7,7 +7,7 @@ import { useLoop } from "../context";
 import { Avatar, Tabs, Modal, Empty } from "../components/Common";
 import PostCard from "../components/PostCard";
 function Stories() {
-  const { user, stories, seen } = useLoop();
+  const { user, stories, seen, guest } = useLoop();
   const [id, view] = useState(null),
     [pos, scroll] = useState(0);
   const track = useRef(),
@@ -15,7 +15,7 @@ function Stories() {
   const items = stories
     .filter((item) => item.until > Date.now())
     .sort((a, b) => Number(!b.author) - Number(!a.author));
-  const authors = [...new Set([0, ...items.map((item) => item.author)])];
+  const authors = [...new Set([...(guest ? [] : [0]), ...items.map((item) => item.author)])];
   const index = items.findIndex((item) => item.id === id);
   return (
     <section className="card stories">
@@ -73,7 +73,7 @@ function Stories() {
   );
 }
 export default function Home() {
-  const { posts, following } = useLoop();
+  const { posts, following, guest } = useLoop();
   const [tab, select] = useState("For You"),
     [filter, change] = useState("All posts"),
     [show, open] = useState(false);
@@ -88,11 +88,14 @@ export default function Home() {
     <div className="workspace home">
       <div className="columns">
         <main>
+          {guest && <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e5cfc5] bg-[#fff6ef] px-4 py-2.5 text-[#653226]">
+            <div><strong className="block text-sm">Campus preview</strong><p className="text-sm">You’re browsing sample campus content.</p></div>
+          </div>}
           <div className="story-pin">
             <Stories />
           </div>
           <div className="row between filters">
-            <Tabs items={["For You", "Following", "Latest"]} value={tab} onChange={select} />
+            <Tabs items={guest ? ["For You", "Latest"] : ["For You", "Following", "Latest"]} value={tab} onChange={select} />
             <button
               aria-label="Filter posts"
               className={filter !== "All posts" ? "accent" : ""}
@@ -112,7 +115,7 @@ export default function Home() {
           </div>
           {show && (
             <Modal title="Filter posts" close={() => open(false)}>
-              {["All posts", "Photos only", "Videos only", "Saved posts"].map((f) => (
+              {["All posts", "Photos only", "Videos only", ...(guest ? [] : ["Saved posts"])].map((f) => (
                 <button
                   className={f === filter ? "accent" : ""}
                   key={f}
