@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, NavLink, useLocation, Outlet } from "react-router-dom";
+import { Link, NavLink, matchPath, useLocation, Outlet } from "react-router-dom";
 import {
   House,
   Compass,
@@ -13,6 +13,8 @@ import {
   Plus,
   Ellipsis,
   Menu,
+  LogIn,
+  LockKeyhole,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useLoop } from "../context";
@@ -67,23 +69,24 @@ function Navigation({ items }) {
   });
 }
 function Sidebar() {
-  const { me, connected } = useLoop();
+  const { me, connected, guest, exit } = useLoop();
   return (
     <motion.aside initial={{ x: -14 }} animate={{ x: 0 }}>
       <Logo />
       <nav>
-        <Navigation items={[0, 1, 2, 3, 4, 5, 9, 6, 7, 8]} />
+        <Navigation items={guest ? [0, 1, 2, 3] : [0, 1, 2, 3, 4, 5, 9, 6, 7, 8]} />
       </nav>
       <div className="account row between">
-        <Person u={me} detail={connected ? "CUST · Account" : "CUST · Demo"} />
-        <Link to="/settings" aria-label="Account settings">
-          <Ellipsis size={20} />
-        </Link>
+        {guest ? <button onClick={exit} aria-label="Sign in" className="flex min-h-11 w-full items-center justify-center rounded-xl bg-[#fceae6] px-3 font-semibold text-[#862e25]"><LogIn size={18}/><span className="hidden min-[1051px]:inline">Sign in</span></button> : <>
+          <Person u={me} detail={connected ? "CUST · Account" : "CUST · Demo"} />
+          <Link to="/settings" aria-label="Account settings"><Ellipsis size={20} /></Link>
+        </>}
       </div>
     </motion.aside>
   );
 }
 function Mobile() {
+  const { guest, exit } = useLoop();
   const [menu, open] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => open(false), [pathname]);
@@ -92,14 +95,14 @@ function Mobile() {
       <header className="row between">
         <Logo />
         <nav>
-          <Navigation items={[9, 5]} />
+          {guest ? <button onClick={exit} className="min-h-11 px-3 text-sm font-bold text-[#862e25]">Sign in</button> : <><Navigation items={[9, 5]} />
           <button aria-label="Menu" onClick={() => open(true)}>
             <Menu />
-          </button>
+          </button></>}
         </nav>
       </header>
       <nav className="bottom">
-        <Navigation items={[0, 1, 8, 4, 6]} />
+        <Navigation items={guest ? [0, 1, 2, 3] : [0, 1, 8, 4, 6]} />
       </nav>
       {menu && (
         <Modal close={() => open(false)} title="Loop · CUST demo">
@@ -113,6 +116,10 @@ function Mobile() {
 }
 export default function Layout() {
   const { pathname, key, hash } = useLocation();
+  const { guest, exit } = useLoop();
+  const privatePage = ["/messages/*", "/notifications", "/likes", "/settings", "/create/*"].some(
+    path => matchPath(path, pathname),
+  );
   useEffect(() => {
     document.title =
       (links.find((l) => l[1] === pathname)?.[0] ||
@@ -128,7 +135,17 @@ export default function Layout() {
     <>
       <Sidebar />
       <Mobile />
-      <Outlet />
+      {guest && privatePage ? <div className="workspace"><main className="standalone">
+        <section className="card pad stack">
+          <LockKeyhole size={24} className="text-[#862e25]"/>
+          <h1>Sign in to continue</h1>
+          <p>This page is only available to signed-in accounts. You can still browse Loop as a guest.</p>
+          <div className="row flex-wrap">
+            <button onClick={exit} className="min-h-11 rounded-lg bg-[#a63228] px-4 font-bold text-white hover:bg-[#86271f] hover:text-white">Sign in</button>
+            <Link to="/" className="inline-flex min-h-11 items-center px-3">Back to feed</Link>
+          </div>
+        </section>
+      </main></div> : <Outlet />}
     </>
   );
 }

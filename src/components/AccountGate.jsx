@@ -1,8 +1,8 @@
 import {useEffect,useState} from 'react';
 import {auth,cloud} from '../lib/cloud';
-import Provider, {createInitialState} from '../context';
+import Provider, {createInitialState, GuestProvider} from '../context';
 import {users, notices} from '../data';
-import { ArrowRight, Eye, EyeOff, GraduationCap, LockKeyhole, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, Compass, Eye, EyeOff, GraduationCap, LockKeyhole, Mail, MapPin } from 'lucide-react';
 
 function LoopMark(){
  return <div className="inline-flex items-center gap-2.5 text-[30px] font-extrabold leading-none tracking-[-0.075em]">
@@ -22,7 +22,7 @@ async function signOut(){
  const {error}=await auth.auth.signOut();
  if(error)throw error;
 }
-function AccountForm(){
+function AccountForm({enterGuest}){
  const [signup,mode]=useState(false),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[status,report]=useState(''),[busy,wait]=useState(false);
  const [visible,show]=useState(false),[failed,setFailed]=useState(false);
  function switchMode(next){mode(next);show(false);setPassword('');report('');setFailed(false);}
@@ -63,6 +63,10 @@ function AccountForm(){
          {status&&<p className="rounded-lg bg-[#f3e7dc] p-3 text-sm text-[#653226]" role={failed?'alert':'status'}>{status}</p>}
          <button className="mt-1 min-h-12 rounded-xl bg-[#a63228] px-4 font-bold text-white hover:bg-[#86271f] hover:text-white" disabled={busy}>{busy?'Please wait…':signup?'Create my account':'Sign in to Loop'} {!busy&&<ArrowRight size={18}/>}</button>
        </form>
+       <div className="mt-6 grid gap-2 border-t border-[#dfd5cd] pt-5">
+         <button type="button" disabled={busy} onClick={enterGuest} className="min-h-12 rounded-xl border border-[#dacec5] bg-white text-sm font-bold text-[#653226] hover:bg-[#f9ede8]"><Compass size={18}/> Continue as guest</button>
+         <p className="text-center text-sm text-[#63534b]">Browse sample campus content without an account.</p>
+       </div>
      </div>
      <footer className="text-sm text-[#63534b]">Loop · Capital University of Science and Technology</footer>
    </section>
@@ -108,11 +112,16 @@ function CloudAccount({children, owner}){
 }
 export default function AccountGate({children}){
  const [session,sessionChanged]=useState(undefined);
+ const [guest,showGuest]=useState(false);
  useEffect(()=>{
-   const {data:{subscription}}=auth.auth.onAuthStateChange((_,next)=>sessionChanged(next));
+   const {data:{subscription}}=auth.auth.onAuthStateChange((_,next)=>{
+     sessionChanged(next);
+     if(next)showGuest(false);
+   });
    return ()=>subscription.unsubscribe();
  },[]);
  if(session===undefined)return <Panel><p role="status">Checking your session…</p></Panel>;
  if(session)return <CloudAccount key={session.user.id} owner={session.user.id}>{children}</CloudAccount>;
- return <AccountForm/>;
+ if(guest)return <GuestProvider exit={()=>showGuest(false)}>{children}</GuestProvider>;
+ return <AccountForm enterGuest={()=>showGuest(true)}/>;
 }

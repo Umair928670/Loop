@@ -70,6 +70,37 @@ function reducer(state, action) {
     };
   return { ...state, ...action };
 }
+const guestMedia = {
+  get: async () => { throw new Error("Account attachments are not available to guests."); },
+};
+function guestState() {
+  const sample = createInitialState(false);
+  return { ...sample, messages: {}, unread: [], following: [], read: true };
+}
+function guestReducer(state, action) {
+  if (action.type === "expire") return reducer(state, action);
+  if (Array.isArray(action.seen)) return { ...state, seen: action.seen };
+  return state;
+}
+export function GuestProvider({ children, exit }) {
+  const [state, set] = useReducer(guestReducer, null, guestState);
+  return (
+    <Loop.Provider value={{
+      ...state,
+      set,
+      guest: true,
+      connected: false,
+      people: users,
+      user: id => users.find(u => u.id === Number(id)),
+      notices: [],
+      media: guestMedia,
+      exit,
+      patch: () => {},
+    }}>
+      {children}
+    </Loop.Provider>
+  );
+}
 export default function Provider({ children, initialCloud, exit, owner }) {
   const connected = !!initialCloud;
   const [state, set] = useReducer(reducer, initialCloud, (value) => value?.state ?? createInitialState());
