@@ -1,0 +1,12 @@
+{
+  "description": "Connect with CUST Islamabad students, share campus stories and updates, discover classmates and events, and engage with your university community.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  },
+  "title": "Loop — CUST Islamabad",
+  "language": "en"
+}
