@@ -1,2 +1,6 @@
 # AgentPlat packages this default favicon directly from source without LFS hydration.
 favicon.png -filter -diff -merge -text
+
+# Track static campus media directly in Git so hosts like Vercel serve real files without LFS.
+*.jpg -filter -diff -merge -text
+*.mp4 -filter -diff -merge -text
